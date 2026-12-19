@@ -1,24 +1,23 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 import math
 
 
-
-ENTRY_FEE = 20000      
-HOURLY_FEE = 10000      
-DISCOUNT_RATE = 0.20   
+ENTRY_FEE = 20000
+HOURLY_FEE = 10000
+DISCOUNT_RATE = 0.20
 
 
 parked_cars = {}
 
 
-def read_datetime(message):
-    """تاریخ و ساعت را با قالب مشخص از کاربر دریافت می‌کند."""
+def read_time(message):
+    """دریافت ساعت از کاربر"""
     while True:
         value = input(message)
         try:
-            return datetime.strptime(value, "%Y-%m-%d %H:%M")
+            return datetime.strptime(value, "%H:%M")
         except ValueError:
-            print("Invalid format. Example: 2026-12-19 14:30")
+            print("Invalid format. Example: 14:30")
 
 
 def register_car():
@@ -28,7 +27,7 @@ def register_car():
         print("This car is already registered.")
         return
 
-    entry_time = read_datetime("Enter entry date and time (YYYY-MM-DD HH:MM): ")
+    entry_time = read_time("Enter entry time (HH:MM): ")
     parked_cars[plate] = entry_time
 
     print("Car registered successfully.")
@@ -42,16 +41,18 @@ def remove_car():
         return
 
     entry_time = parked_cars[plate]
-    exit_time = read_datetime("Enter exit date and time (YYYY-MM-DD HH:MM): ")
+    exit_time = read_time("Enter exit time (HH:MM): ")
 
-    if exit_time <= entry_time:
-        print("Exit time must be after entry time.")
+    if exit_time == entry_time:
+        print("Exit time must be different from entry time.")
         return
+
+    if exit_time < entry_time:
+        exit_time += timedelta(days=1)
 
     duration_seconds = (exit_time - entry_time).total_seconds()
     duration_hours = duration_seconds / 3600
 
-   
     billed_hours = math.ceil(duration_hours)
 
     total_price = ENTRY_FEE + (billed_hours * HOURLY_FEE)
@@ -64,8 +65,8 @@ def remove_car():
 
     print("\n===== Parking Bill =====")
     print("Plate number:", plate)
-    print("Entry time:", entry_time)
-    print("Exit time:", exit_time)
+    print("Entry time:", entry_time.strftime("%H:%M"))
+    print("Exit time:", exit_time.strftime("%H:%M"))
     print(f"Parking duration: {duration_hours:.2f} hours")
     print("Billed hours:", billed_hours)
     print(f"Entry fee: {ENTRY_FEE:,} Toman")
@@ -73,7 +74,6 @@ def remove_car():
     print(f"Discount: {discount:,.0f} Toman")
     print(f"Final amount: {total_price:,.0f} Toman")
 
-  
     del parked_cars[plate]
 
 
@@ -83,8 +83,9 @@ def show_parked_cars():
         return
 
     print("\nCurrently parked cars:")
+
     for plate, entry_time in parked_cars.items():
-        print(f"Plate: {plate} | Entry: {entry_time}")
+        print(f"Plate: {plate} | Entry: {entry_time.strftime('%H:%M')}")
 
 
 while True:
